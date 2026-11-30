@@ -1,0 +1,15 @@
+# archive de l'ancien skill, non publiée
+integration.md
+
+# outillage local
+.swarmod/
+.claude/
+node_modules/
+
+# sorties des scripts quand on les teste ici
+shots/
+*.log
+
+# système
+.DS_Store
+Thumbs.db

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "webdev-skills",
+  "description": "Skills de développement web pour Claude Code.",
+  "owner": { "name": "Samuel R", "url": "https://github.com/Samuel871933" },
+  "plugins": [
+    {
+      "name": "webdev-skills",
+      "description": "Intégration de maquettes sur tout site, avec boucle de vérification visuelle.",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

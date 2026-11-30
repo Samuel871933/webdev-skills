@@ -1,0 +1,9 @@
+{
+  "name": "webdev-skills",
+  "version": "1.0.0",
+  "description": "Skills de développement web. integration-maquette : intégration de maquettes sur tout site (sur mesure, statique, CMS) en 4 phases, avec boucle de vérification visuelle par page.",
+  "author": { "name": "Samuel R", "url": "https://github.com/Samuel871933" },
+  "homepage": "https://github.com/Samuel871933/dev-claude-skills",
+  "repository": "https://github.com/Samuel871933/dev-claude-skills",
+  "license": "MIT"
+}
