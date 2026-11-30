@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Compare the computed styles of the integrated page with the values read on the mockup.
-// node check-styles.mjs <spec.json> [nom-de-page] [--tolerance 1] [--shots shots]
+// node check-styles.mjs <spec.json> [nom-de-page] [--tolerance 1] [--shots shots] [--engine webkit]
 // node check-styles.mjs --self-test
 // Prints one markdown row per gap (écarts table format) and exits 1 if any gap, 0 if none.
 //
@@ -17,9 +17,17 @@
 // "mockupSelector" targets the element in the mockup when its markup differs.
 //   { "name": "accueil", "path": "/", "mockup": "accueil.html",
 //     "checks": [ { "selector": "#header .logo", "mockupSelector": "header .logo", "props": ["width", "margin-top"] } ] }
+//
+// Check keys: selector, mockupSelector, props (object = expected values | array = read from mockup), widths,
+//   state ("hover"|"focus"), pseudo ("::before"|"::after": props read with getComputedStyle(el, pseudo)),
+//   rect (true = compare x/y/width/height with the mockup; or {"width":120,"height":40} = expected values; tolerance = --tolerance).
+// Top-level and page-level "hide": selectors set to visibility:hidden on BOTH the page and the mockup.
+// Option --engine webkit: gaps point to <nom>-<largeur>-webkit.png (same naming as capture.mjs).
+// NOT seen by this script (overlay + checklist cover them): modals/drawers/other states, positions and image ratios
+// unless "rect" is declared, wrapping at in-between widths, semantics (H1 count, alt), text language.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { loadBrowserType, openStable, args } from './lib.mjs';
+import { loadBrowserType, openStable, shotName, args } from './lib.mjs';
 
 function hexToRgb(hex) {
   let h = hex.slice(1);
@@ -64,13 +72,15 @@ function selfTest() {
   console.log('self-test ok');
 }
 
-async function read(page, el, state, props) {
+async function read(page, el, state, props, pseudo, rect) {
   if (state === 'hover') await el.hover();
   if (state === 'focus') await el.focus();
-  const values = await el.evaluate((node, ps) => {
-    const s = getComputedStyle(node);
-    return Object.fromEntries(ps.map(k => [k, s.getPropertyValue(k)]));
-  }, props);
+  const values = await el.evaluate((node, [ps, pseudo, rect]) => {
+    const s = getComputedStyle(node, pseudo || null);
+    const v = Object.fromEntries(ps.map(k => [k, s.getPropertyValue(k)]));
+    if (rect) { const r = node.getBoundingClientRect(); Object.assign(v, { x: r.x + scrollX + 'px', y: r.y + scrollY + 'px', width: r.width + 'px', height: r.height + 'px' }); }
+    return v;
+  }, [props, pseudo, rect]);
   if (state) { await page.mouse.move(0, 0); await el.evaluate(n => n.blur()); }
   return values;
 }
@@ -78,38 +88,43 @@ async function read(page, el, state, props) {
 const a = args(process.argv.slice(2));
 if (a['self-test']) { selfTest(); process.exit(0); }
 const [specPath, only] = a._;
-if (!specPath) { console.error('Usage: node check-styles.mjs <spec.json> [nom-de-page] [--tolerance 1] [--shots shots]'); process.exit(2); }
+if (!specPath) { console.error('Usage: node check-styles.mjs <spec.json> [nom-de-page] [--tolerance 1] [--shots shots] [--engine webkit]'); process.exit(2); }
 
 const spec = JSON.parse(readFileSync(specPath, 'utf8'));
 const tol = Number(a.tolerance ?? spec.tolerancePx ?? 1);
+const engine = a.engine || 'chromium';
 const shots = a.shots || 'shots';
 const pages = spec.pages.filter(p => !only || p.name === only);
 if (!pages.length) { console.error(`Aucune page « ${only} » dans ${specPath}`); process.exit(2); }
 
-const browser = await (await loadBrowserType()).launch();
+const browser = await (await loadBrowserType(engine)).launch();
 const gaps = [];
 let checked = 0;
 try {
   for (const p of pages) {
     const url = new URL(p.path, spec.baseUrl).href;
     for (const width of p.widths || [375, 768, 1440]) {
-      const page = await openStable(browser, url, width, { hide: spec.hide || [] });
-      const mock = p.mockup ? await openStable(browser, new URL(p.mockup, spec.mockupBase || spec.baseUrl).href, width) : null;
+      const hide = [...(spec.hide || []), ...(p.hide || [])];
+      const page = await openStable(browser, url, width, { hide });
+      const mock = p.mockup ? await openStable(browser, new URL(p.mockup, spec.mockupBase || spec.baseUrl).href, width, { hide }) : null;
       for (const c of p.checks) {
         if (c.widths && !c.widths.includes(width)) continue;
         const el = page.locator(c.selector).first();
-        const label = c.state ? `${c.selector}:${c.state}` : c.selector;
+        const label = c.selector + (c.state ? `:${c.state}` : '') + (c.pseudo || '');
         if (!(await el.count())) { gaps.push([p.name, width, label, 'présent', 'absent']); continue; }
-        const props = Array.isArray(c.props) ? c.props : Object.keys(c.props);
-        const actual = await read(page, el, c.state, props);
-        let expected = c.props;
-        if (Array.isArray(c.props)) {
+        const rectKeys = c.rect ? ['x', 'y', 'width', 'height'] : [];
+        const rectOnly = c.rect === true;
+        const props = c.props ? (Array.isArray(c.props) ? c.props : Object.keys(c.props)) : [];
+        const actual = await read(page, el, c.state, props, c.pseudo, !!c.rect);
+        let expected = { ...(c.props && !Array.isArray(c.props) ? c.props : {}), ...(typeof c.rect === 'object' ? Object.fromEntries(Object.entries(c.rect).map(([k, v]) => [k, `${v}px`])) : {}) };
+        const keys = [...props, ...(typeof c.rect === 'object' ? Object.keys(c.rect) : rectKeys)];
+        if (Array.isArray(c.props) || rectOnly) {
           if (!mock) { console.error(`${p.name} ${label} : props en tableau sans "mockup" sur la page`); process.exit(2); }
           const mel = mock.locator(c.mockupSelector || c.selector).first();
           if (!(await mel.count())) { gaps.push([p.name, width, label, 'présent dans la maquette', 'sélecteur absent de la maquette']); continue; }
-          expected = await read(mock, mel, c.state, props);
+          expected = { ...expected, ...(await read(mock, mel, c.state, Array.isArray(c.props) ? props : [], c.pseudo, rectOnly)) };
         }
-        for (const k of props) {
+        for (const k of keys) {
           checked++;
           if (!same(k, expected[k], actual[k], tol)) gaps.push([p.name, width, `${label} ${k}`, expected[k], actual[k]]);
         }
@@ -124,7 +139,7 @@ try {
 
 if (gaps.length) {
   console.log('| Page | Largeur | Élément | Attendu | Mesuré | Capture | Statut |\n|---|---|---|---|---|---|---|');
-  for (const [pg, w, el, exp, got] of gaps) console.log(`| ${pg} | ${w} | ${el} | ${exp} | ${got} | ${shots}/${pg}-${w}.png | ouvert |`);
+  for (const [pg, w, el, exp, got] of gaps) console.log(`| ${pg} | ${w} | ${el} | ${exp} | ${got} | ${shots}/${shotName(pg, w, engine)} | ouvert |`);
 }
 console.log(`\n${checked} propriétés vérifiées, ${gaps.length} écart(s).`);
 process.exit(gaps.length ? 1 : 0);

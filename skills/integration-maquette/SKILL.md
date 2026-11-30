@@ -20,7 +20,7 @@ Dans la suite, « fichier de suivi » désigne `PRESTASHOP.md` § Intégration s
 ## Règles qui ne se négocient pas
 
 1. **Mesurer avant d'écrire le CSS.** Les valeurs de la maquette (tailles, graisses, interlignages, couleurs, espacements, largeurs) sont relevées dans `spec.json` *avant* la première ligne de CSS. Sans relevé, l'agent recopie à l'œil et se trompe de 2 à 8 px partout.
-2. **Une page n'est validée que sur preuve** : `check-styles.mjs` sort 0 écart (ou chaque écart restant est justifié dans le fichier de suivi), et l'overlay de chaque largeur a été regardé. « Ça a l'air bon » n'est pas une preuve.
+2. **Une page n'est validée que sur preuve** : `check-styles.mjs` sort 0 écart (ou chaque écart restant est justifié dans le fichier de suivi), l'overlay de chaque largeur a été regardé **et** la checklist de [references/verification.md](references/verification.md) est déroulée. **0 écart est nécessaire, jamais suffisant** : `check-styles` ne voit que les propriétés listées dans `spec.json`. Il ne voit pas les états (modales, tiroirs, menus mobiles), les pseudo-éléments non déclarés, les positions et ratios d'image, les retours à la ligne aux largeurs intermédiaires, la sémantique (nombre de H1, `alt`) ni la langue des textes. Dans un test réel, 0 écart des deux côtés cachait 9 écarts réels. « Ça a l'air bon » n'est pas une preuve.
 3. **L'intégrateur ne valide pas sa propre page.** Un vérificateur qui n'a pas écrit le code relance les scripts et lit les captures (§ Vérificateur). Celui qui a écrit le CSS voit ce qu'il croit avoir fait.
 4. **Une page à la fois**, jusqu'à la validation, avant la suivante. Exception : les pages qui partagent les mêmes partials avancent ensemble.
 5. **Rien de métier en dur** : tout texte, image, lien ou réglage que le client modifiera plus tard vient de sa source de données (back-office du CMS : module, option, champ, bloc ; sans CMS : fichier de données, base, API), injecté par script si besoin ([references/setup-scripts.md](references/setup-scripts.md)).
@@ -77,15 +77,19 @@ Ordre : gabarit global → listings → fiche → contenus → panier et tunnel 
 ```
 intégrer → capture.mjs → check-styles.mjs → overlay.mjs (regarder l'image) → écarts dans le suivi → corriger
    ↑___________________________________________________________________________________________|
-   sortie : 0 écart ouvert à toutes les largeurs → vérificateur → page « validée »
+   sortie : 0 écart ouvert à toutes les largeurs + overlays regardés + checklist → vérificateur → page « validée »
 ```
 
 ```bash
 S=<dossier de ce skill>/scripts
 node $S/capture.mjs  http://localhost/ accueil --widths 375,768,1440    # shots/accueil-<largeur>.png
 node $S/check-styles.mjs spec.json accueil                             # tableau d'écarts, code de sortie 1 si écart
-node $S/overlay.mjs maquettes/accueil-1440.png shots/accueil-1440.png shots/diff-accueil-1440.png
+node $S/overlay.mjs maquettes/accueil-1440.png shots/accueil-1440.png                    # → shots/diff-accueil-1440.png ; --band 400-1200 pour recadrer
 ```
+
+Nommage commun aux trois scripts : capture `<nom>-<largeur>[-<moteur>].png` (`accueil-375.png`, `accueil-375-webkit.png`), overlay `diff-<même nom>.png`, colonne Capture du tableau d'écarts idem (`--engine webkit` partout où on l'utilise).
+
+**Largeurs.** Les largeurs de référence, avec comparaison pixel, sont celles de la maquette : par défaut **375, 768, 1440**. Pour une maquette fluide, balayer en plus 320 et des largeurs intermédiaires (ex. 480, 600, 900, 1024, 1200, 1920) **sans comparaison pixel** : seulement débordement, scroll horizontal et retours à la ligne accidentels.
 
 - Vider les caches du CMS avant chaque capture. Sinon on mesure l'ancien CSS.
 - Corriger **de haut en bas** : un bloc trop haut décale tout ce qui suit, et l'overlay montre alors de faux écarts en dessous.
@@ -100,7 +104,12 @@ Avec swarmod : l'intégrateur est un `swarmod:lieutenant` et le vérificateur un
 ### 5. Back-office (ou sources de données) et recette
 - Chaque zone éditable est modifiable à sa source (en BO avec un CMS), avec des libellés clairs et les tailles d'images indiquées.
 - **Test de robustesse** : à la source des données, mettre un titre deux fois plus long, changer une image, supprimer un élément, puis relancer la boucle. Le front ne doit pas casser.
-- Recette finale : relancer `check-styles.mjs spec.json` sur **toutes** les pages (une retouche de composant casse souvent une autre page), rejouer les scripts de setup sur une base vierge, remettre les réglages de production.
+- Les scripts de setup sont **conservés** : idempotents et rejouables. Un second `--apply` doit afficher « rien à changer » ; sinon le script est à corriger. Ne pas les rejouer sur une base vierge en recette, seulement vérifier cette idempotence sur la base courante.
+- Recette finale : relancer `check-styles.mjs spec.json` sur **toutes** les pages (une retouche de composant casse souvent une autre page), rejouer les scripts de setup, remettre les réglages de production.
+
+## Intégration longue : plusieurs contextes
+
+Ne pas tout mener dans un seul contexte. Un brief d'intégrateur **par phase ou par page** (URL, maquettes et largeurs, `spec.json`, page à traiter, règles de ce skill), et le fichier de suivi (`PRESTASHOP.md`, `INTEGRATION.md`) comme mémoire partagée : inventaires, statuts, écarts, questions et notes y sont écrits au fil de l'eau, le contexte suivant repart de là.
 
 ## Rendre la main
 

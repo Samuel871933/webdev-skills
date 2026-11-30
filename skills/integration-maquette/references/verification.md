@@ -61,6 +61,8 @@ Viser 10 à 30 contrôles par page. Un sélecteur doit cibler **un** élément r
 }
 ```
 
+Clés d'un contrôle : `selector`, `mockupSelector`, `props`, `widths`, `state` (`hover`, `focus`), `pseudo` (`::before`, `::after`, lu par `getComputedStyle(el, pseudo)`), `rect` (`true` : x, y, largeur et hauteur comparés à la maquette ; ou `{ "width": 120, "height": 40 }` en valeurs attendues ; tolérance = `tolerancePx`). `hide` (racine ou page) est appliqué des deux côtés, intégré et maquette. Détail en en-tête de `scripts/check-styles.mjs`.
+
 Valeurs acceptées : px, %, couleurs hex ou rgb, mots-clés (`bold`, `none`…). La comparaison tolère ±`tolerancePx` sur les nombres de même unité. Les couleurs sont normalisées (`#FFF` = `rgb(255, 255, 255)`), et `font-family` ne compare que la première famille. Les valeurs calculées sont en px : écrire `24px`, pas `1.5rem`.
 
 ## Boucle : lancer, lire, corriger
@@ -100,7 +102,8 @@ Maquettes : <chemins>, largeurs <liste>. Spec : <chemin spec.json>. Scripts : <d
 1. Vide les caches (<commande>), lance capture.mjs, check-styles.mjs spec.json <nom>, overlay.mjs à chaque largeur.
 2. Ouvre chaque overlay et compare la maquette à l'intégré, bande par bande de haut en bas.
 3. Déroule la checklist de validation (<chemin>/references/verification.md § Checklist).
-4. Teste aussi 320, 1024 et 1920 px, ainsi que --engine webkit à 375.
+4. Teste aussi 320 et les largeurs intermédiaires (480, 600, 900, 1024, 1200, 1920) pour débordement et retours à la ligne seulement (pas de comparaison pixel), ainsi que --engine webkit à 375.
+5. `check-styles` à 0 écart ne prouve rien sur ce qu'il ne mesure pas : états, modales et tiroirs (ouvrir menu mobile, panier, modale d'ajout), pseudo-éléments, positions et ratios d'images, H1 unique, langue des textes. Cherche-les sur l'overlay et la checklist.
 Rapport : STATUS conforme | non conforme, puis le tableau | Page | Largeur | Élément | Attendu | Mesuré | Capture | Statut |
 avec chaque écart, y compris ceux vus seulement sur l'image. Aucun avis sans capture à l'appui.
 ```
@@ -110,9 +113,9 @@ L'intégrateur corrige ce que le vérificateur renvoie, puis le vérificateur re
 ## Checklist de validation d'une page
 
 Chaque point se prouve par une capture ou une sortie de commande :
-- [ ] `check-styles.mjs` : 0 écart ouvert à chaque largeur de maquette
+- [ ] `check-styles.mjs` : 0 écart ouvert à chaque largeur de maquette (nécessaire, pas suffisant : tous les points suivants restent obligatoires)
 - [ ] Overlays regardés à chaque largeur : pas de zone rouge non expliquée
-- [ ] Entre les breakpoints (320, 1024, 1920 px) : pas de débordement, pas de retour à la ligne accidentel, pas de scroll horizontal
+- [ ] Entre les breakpoints et aux extrêmes (320, puis 480, 600, 900, 1024, 1200, 1920 px ; sans comparaison pixel) : pas de débordement, pas de retour à la ligne accidentel, pas de scroll horizontal
 - [ ] États : hover, focus visible, actif, désactivé, erreur de formulaire, chargement, vide (panier vide, aucun résultat)
 - [ ] Contenus extrêmes : titre très long, texte absent, image manquante, 0 et 50 éléments
 - [ ] Toutes les données viennent du back-office (aucun texte métier en dur)

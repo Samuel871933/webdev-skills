@@ -33,9 +33,18 @@ export async function openStable(browser, url, width, { height = 900, hide = [] 
     window.scrollTo(0, 0);
     await document.fonts.ready;
   });
+  // Lazy images stay blank otherwise: force eager loading, then wait (max 10 s) until every img is complete.
+  await page.evaluate(async () => {
+    document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; });
+    const t = Date.now();
+    while (Date.now() - t < 10000 && [...document.images].some(i => !i.complete)) await new Promise(r => setTimeout(r, 100));
+  });
   await page.waitForLoadState('networkidle').catch(() => {});
   return page;
 }
+
+// Single naming rule for captures: <nom>-<largeur>[-<moteur>].png (no suffix for chromium); overlays: diff-<that name>.
+export const shotName = (name, width, engine = 'chromium') => `${name}-${width}${engine === 'chromium' ? '' : `-${engine}`}.png`;
 
 export function args(argv) {
   const out = { _: [] };
