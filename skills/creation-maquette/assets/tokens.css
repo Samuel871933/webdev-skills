@@ -1,0 +1,110 @@
+/* tokens.css — seule source des valeurs. Point de départ : adapter toutes les valeurs à la DA du projet.
+   Les maquettes n'utilisent que les tokens sémantiques (niveau 2).
+   Breakpoints (les media queries ne lisent pas les variables) : 768px, 1200px. */
+
+:root {
+  color-scheme: light; /* mode sombre : "light dark" + light-dark() sur les tokens sémantiques */
+
+  /* 1. Primitives */
+  --neutral-0: #fbfbfe;
+  --neutral-50: #f0f0f9;
+  --neutral-200: #d9d9ec;
+  --neutral-500: #5a5978;
+  --neutral-900: #16152b;
+  --brand-600: #4a33e8;
+  --brand-700: #3a24c9;
+  --pink-500: #e0457b;
+  --green-700: #17703f;
+  --amber-700: #8a5300;
+  --red-700: #c2271f;
+
+  --size-1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --size-2: clamp(0.9375rem, 0.91rem + 0.15vw, 1rem);
+  --size-3: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+  --size-4: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  --size-5: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  --size-6: clamp(1.875rem, 1.5rem + 1.7vw, 2.75rem);
+  --size-7: clamp(2.5rem, 1.7rem + 3.6vw, 4.75rem);
+  --size-display: clamp(7rem, 4rem + 12vw, 14rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  /* 2. Sémantiques — les seuls utilisés dans les maquettes */
+  --color-bg: var(--neutral-0);
+  --color-surface: var(--neutral-50);
+  --color-text: var(--neutral-900);
+  --color-text-muted: var(--neutral-500);
+  --color-border: var(--neutral-200);
+  --color-accent: var(--brand-600);
+  --color-accent-hover: var(--brand-700);
+  --color-accent-soft: color-mix(in oklab, var(--brand-600) 12%, var(--neutral-0));
+  --color-accent-2: var(--pink-500);
+  --color-ink: var(--neutral-900);
+  --color-on-ink: var(--neutral-0);
+  --color-on-accent: var(--neutral-0);
+  --color-success: var(--green-700);
+  --color-warning: var(--amber-700);
+  --color-danger: var(--red-700);
+  --color-focus: var(--brand-600);
+
+  /* Paire chargée par le <link> Google Fonts de design-system.html ; à remplacer avec la DA. */
+  --font-heading: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --weight-regular: 400;
+  --weight-bold: 700;
+  --weight-display: 800;
+  --tracking-tight: -0.02em;
+  --leading-tight: 1.15;
+  --leading-body: 1.6;
+  --tracking-caps: 0.06em;
+
+  --text-small: var(--size-1);
+  --text-body: var(--size-2);
+  --text-lead: var(--size-3);
+  --text-h4: var(--size-4);
+  --text-h3: var(--size-5);
+  --text-h2: var(--size-6);
+  --text-h1: var(--size-7);
+
+  --space-stack: var(--space-4);
+  --space-block: var(--space-6);
+  --space-section: clamp(var(--space-7), 6vw, var(--space-9));
+  --gutter: clamp(var(--space-4), 4vw, var(--space-6));
+  --container: 75rem;
+
+  --radius-s: 0.25rem;
+  --radius-m: 0.75rem;
+  --radius-l: 1.5rem;
+  --radius-pill: 999px;
+  --border: 1px solid var(--color-border);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.06);
+  --shadow-overlay: 0 12px 40px rgb(0 0 0 / 0.18);
+  --gradient-hero: radial-gradient(60% 80% at 90% 10%, color-mix(in oklab, var(--color-accent-2) 70%, transparent), transparent), linear-gradient(135deg, var(--color-ink), color-mix(in oklab, var(--color-accent) 55%, var(--color-ink)));
+  --gradient-bar: linear-gradient(90deg, var(--color-accent), var(--color-accent-2));
+  --blur-nav: 0.75rem;
+  --color-nav: color-mix(in oklab, var(--color-bg) 82%, transparent);
+  --ink-faint: color-mix(in oklab, var(--color-on-ink) 72%, transparent);
+  --tap-target: 2.75rem;
+  --focus-width: 2px;
+  --bar-width: 4px;
+  --card-min: 16rem;
+  --measure: 38em;
+  --measure-title: 14em;
+  --dialog-max: 32rem;
+  --color-backdrop: rgb(0 0 0 / 0.4);
+
+  --duration: 160ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration: 0ms; }
+}

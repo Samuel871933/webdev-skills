@@ -1,0 +1,60 @@
+/* components.css — base et composants communs, uniquement en tokens. Point de départ à compléter. */
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--color-bg); color: var(--color-text); font: var(--weight-regular) var(--text-body)/var(--leading-body) var(--font-body); }
+h1, h2, h3, h4 { font-family: var(--font-heading); line-height: var(--leading-tight); margin: 0 0 var(--space-stack); text-wrap: balance; }
+h1 { font-size: var(--text-h1); }
+h2 { font-size: var(--text-h2); }
+h3 { font-size: var(--text-h3); }
+h4 { font-size: var(--text-h4); }
+p { margin: 0 0 var(--space-stack); text-wrap: pretty; }
+a { color: var(--color-accent); }
+:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-width); }
+img { max-width: 100%; height: auto; display: block; }
+
+.container { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.section { padding-block: var(--space-section); }
+.lead { font-size: var(--text-lead); color: var(--color-text-muted); }
+.small { font-size: var(--text-small); }
+
+/* Bouton */
+.btn { --button-bg: var(--color-accent); --button-fg: var(--color-on-accent);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--tap-target); padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--button-bg); border-radius: var(--radius-pill);
+  background: var(--button-bg); color: var(--button-fg);
+  font: var(--weight-bold) var(--text-body)/1 var(--font-body); text-decoration: none; cursor: pointer;
+  transition: background-color var(--duration) var(--ease); }
+.btn:hover, .btn.is-hover { --button-bg: var(--color-accent-hover); }
+.btn:disabled, .btn.is-disabled { opacity: 0.45; cursor: not-allowed; }
+.btn--secondary { --button-fg: var(--color-accent); background: transparent; }
+.btn--secondary:hover, .btn--secondary.is-hover { background: var(--color-accent-soft); --button-bg: var(--color-accent); }
+
+/* Champ */
+.field { display: grid; align-content: start; gap: var(--space-1); }
+.field label { font-weight: var(--weight-bold); font-size: var(--text-small); }
+.field input, .field textarea, .field select {
+  min-height: var(--tap-target); padding: var(--space-2) var(--space-3);
+  border: var(--border); border-radius: var(--radius-s); background: var(--color-bg); color: var(--color-text); font: inherit; }
+.field input:focus-visible, .field.is-focus input { outline: var(--focus-width) solid var(--color-focus); outline-offset: 0; }
+.field .hint { font-size: var(--text-small); color: var(--color-text-muted); }
+.field.is-error input { border-color: var(--color-danger); }
+.field.is-error .hint { color: var(--color-danger); }
+
+/* Carte */
+.card { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-3);
+  padding: var(--space-4); border-radius: var(--radius-m); background: var(--color-bg); box-shadow: var(--shadow-card); }
+.card img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-s); }
+.card h3 { font-size: var(--text-h4); margin: 0; }
+.card > :last-child { margin-block: auto 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min), 100%), 1fr)); gap: var(--gutter); }
+
+/* Alerte */
+.alert { padding: var(--space-3) var(--space-4); border-radius: var(--radius-s); border-inline-start: var(--bar-width) solid currentColor; background: var(--color-surface); }
+.alert--success { color: var(--color-success); }
+.alert--warning { color: var(--color-warning); }
+.alert--danger { color: var(--color-danger); }
+
+/* Modale */
+dialog { border: 0; border-radius: var(--radius-m); padding: var(--space-6); box-shadow: var(--shadow-overlay); max-width: min(var(--dialog-max), 100% - 2 * var(--gutter)); }
+dialog::backdrop { background: var(--color-backdrop); }

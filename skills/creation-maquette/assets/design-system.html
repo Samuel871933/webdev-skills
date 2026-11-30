@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system — Projet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  /* Mise en page de la page DS uniquement, en tokens. */
+  h1, h2 { letter-spacing: var(--tracking-tight); font-weight: var(--weight-display); }
+  .ds-nav { position: sticky; top: 0; z-index: 1; background: var(--color-nav); backdrop-filter: blur(var(--blur-nav)); border-bottom: var(--border); }
+  .ds-nav .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding-block: var(--space-2); }
+  .ds-brand { display: inline-flex; align-items: center; gap: var(--space-2); font: var(--weight-display) var(--text-body)/1 var(--font-heading); color: var(--color-text); text-decoration: none; }
+  .ds-brand::before { content: ""; width: var(--space-4); height: var(--space-4); border-radius: var(--radius-pill); background: var(--gradient-bar); }
+  .ds-nav ul { display: flex; flex-wrap: wrap; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
+  .ds-nav li a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-pill); color: var(--color-text-muted); font-size: var(--text-small); font-weight: var(--weight-bold); text-decoration: none; transition: background-color var(--duration) var(--ease), color var(--duration) var(--ease); }
+  .ds-nav li a:hover { background: var(--color-accent-soft); color: var(--color-accent); }
+  .ds-hero { margin-top: var(--space-5); padding: var(--space-section) var(--gutter); border-radius: var(--radius-l); background: var(--gradient-hero); color: var(--color-on-ink); position: relative; overflow: hidden; display: grid; gap: var(--space-6); align-items: end; }
+  .ds-hero h1 { max-width: var(--measure-title); margin: 0; }
+  .ds-hero .lead { color: var(--ink-faint); max-width: var(--measure); margin: 0 0 var(--space-5); }
+  .ds-hero .ds-note { color: var(--ink-faint); margin: 0 0 var(--space-4); }
+  .ds-hero .btn { --button-bg: var(--color-on-ink); --button-fg: var(--color-ink); }
+  .ds-hero .btn--secondary { --button-fg: var(--color-on-ink); background: transparent; border-color: var(--ink-faint); }
+  .ds-hero .btn--secondary:hover { background: var(--ink-faint); --button-fg: var(--color-ink); }
+  .ds-specimen { font: var(--weight-display) var(--size-display)/0.8 var(--font-heading); letter-spacing: var(--tracking-tight); color: var(--color-on-ink); margin: 0; user-select: none; }
+  .ds-specimen span { color: var(--color-accent-2); }
+  .ds-section { padding-block: var(--space-section) 0; }
+  .ds-head { display: grid; gap: var(--space-2) var(--space-6); align-items: end; margin-bottom: var(--space-6); }
+  .ds-head h2, .ds-head p { margin: 0; }
+  .ds-section > h3 { margin-top: var(--space-7); }
+  .ds-stage { padding: var(--space-5); border-radius: var(--radius-l); background: var(--color-surface); }
+  .ds-stage .ds-row:last-child { margin-bottom: 0; }
+  .ds-stage .card { background: var(--color-bg); }
+  .space-row { display: grid; grid-template-columns: var(--card-min) 1fr; gap: var(--space-4); align-items: center; margin-bottom: var(--space-2); }
+  .ds-note { color: var(--color-text-muted); font-size: var(--text-small); }
+  .ds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--card-min), 100%), 1fr)); gap: var(--space-4); }
+  .ds-row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; margin-bottom: var(--space-4); }
+  .swatch { border-radius: var(--radius-m); overflow: hidden; font-size: var(--text-small); background: var(--color-bg); box-shadow: var(--shadow-card); }
+  #swatches { grid-template-columns: repeat(auto-fill, minmax(calc(var(--card-min) / 2), 1fr)); }
+  code { font: inherit; }
+  .swatch-chip { height: var(--space-9); border-bottom: var(--border); }
+  .swatch-meta { padding: var(--space-3); display: grid; gap: var(--space-1); }
+  .swatch-meta code { font-weight: var(--weight-bold); }
+  .is-fail { color: var(--color-danger); font-weight: var(--weight-bold); }
+  .type-row { display: grid; gap: var(--space-1); padding-block: var(--space-4); border-bottom: var(--border); }
+  .space-bar { height: var(--space-4); background: var(--gradient-bar); border-radius: var(--radius-pill); }
+  .box { width: var(--space-9); height: var(--space-8); background: var(--color-accent-soft); border: var(--border); }
+  @media (min-width: 768px) {
+    .ds-hero { grid-template-columns: 1fr auto; }
+    .ds-head { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 767px) { .space-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="ds-nav" aria-label="Sections du design system">
+  <div class="container"><a class="ds-brand" href="#parti-pris">Nom du projet</a>
+  <ul>
+    <li><a href="#parti-pris">Parti pris</a></li>
+    <li><a href="#couleurs">Couleurs</a></li>
+    <li><a href="#typo">Typographie</a></li>
+    <li><a href="#espaces">Espacements et formes</a></li>
+    <li><a href="#composants">Composants</a></li>
+  </ul></div>
+</nav>
+
+<main class="container">
+  <section id="parti-pris" class="ds-hero">
+    <div>
+      <p class="ds-note">Design system, version 0.1, à valider</p>
+      <h1>Une phrase qui montre la typographie principale en grand</h1>
+      <p class="lead">Le parti pris en 3 à 5 lignes : le ton, les références, ce qu'on évite. Repris de DESIGN.md.</p>
+      <div class="ds-row"><a class="btn" href="#couleurs">Voir les couleurs</a><a class="btn btn--secondary" href="#composants">Voir les composants</a></div>
+    </div>
+    <p class="ds-specimen" aria-hidden="true">A<span>a</span></p>
+  </section>
+
+  <section id="couleurs" class="ds-section">
+    <div class="ds-head"><h2>Couleurs</h2>
+    <p class="ds-note">Contraste calculé automatiquement contre --color-bg (texte : 4.5:1 minimum, éléments d'interface : 3:1). Un ratio en rouge se corrige avant validation.</p></div>
+    <!-- data-min : 4.5 pour un token de texte, 3 pour un token d'interface, 0 pour un fond. -->
+    <div class="ds-grid" id="swatches">
+      <div class="swatch" data-token="--color-bg" data-min="0"></div>
+      <div class="swatch" data-token="--color-surface" data-min="0"></div>
+      <div class="swatch" data-token="--color-text" data-min="4.5"></div>
+      <div class="swatch" data-token="--color-text-muted" data-min="4.5"></div>
+      <div class="swatch" data-token="--color-border" data-min="0"></div>
+      <div class="swatch" data-token="--color-accent" data-min="4.5" data-on="--color-on-accent"></div>
+      <div class="swatch" data-token="--color-accent-soft" data-min="0"></div>
+      <div class="swatch" data-token="--color-success" data-min="4.5"></div>
+      <div class="swatch" data-token="--color-warning" data-min="4.5"></div>
+      <div class="swatch" data-token="--color-danger" data-min="4.5"></div>
+    </div>
+  </section>
+
+  <section id="typo" class="ds-section">
+    <div class="ds-head"><h2>Typographie</h2>
+    <p class="ds-note">Tailles fluides : la valeur affichée est celle de la largeur actuelle. Capturer à 375 et à 1440.</p></div>
+    <div id="type-scale">
+      <div class="type-row" data-token="--text-h1"><span style="font: var(--weight-bold) var(--text-h1)/var(--leading-tight) var(--font-heading)">Titre de page sur deux lignes quand il est long</span></div>
+      <div class="type-row" data-token="--text-h2"><span style="font: var(--weight-bold) var(--text-h2)/var(--leading-tight) var(--font-heading)">Titre de section</span></div>
+      <div class="type-row" data-token="--text-h3"><span style="font: var(--weight-bold) var(--text-h3)/var(--leading-tight) var(--font-heading)">Titre de bloc</span></div>
+      <div class="type-row" data-token="--text-h4"><span style="font: var(--weight-bold) var(--text-h4)/var(--leading-tight) var(--font-heading)">Titre de carte</span></div>
+      <div class="type-row" data-token="--text-lead"><span class="lead">Chapô : une phrase d'introduction un peu plus grande que le texte courant.</span></div>
+      <div class="type-row" data-token="--text-body"><span>Texte courant. Un paragraphe de longueur réelle pour juger l'interlignage et la mesure : la ligne idéale fait entre 60 et 75 caractères, au-delà l'œil se perd en revenant à la ligne suivante.</span></div>
+      <div class="type-row" data-token="--text-small"><span class="small">Petit texte, mentions, aides de champ.</span></div>
+    </div>
+  </section>
+
+  <section id="espaces" class="ds-section">
+    <div class="ds-head"><h2>Espacements et formes</h2></div>
+    <div id="spaces"></div>
+    <h3>Rayons et ombres</h3>
+    <div class="ds-row">
+      <div class="box" style="border-radius: var(--radius-s)"></div>
+      <div class="box" style="border-radius: var(--radius-m)"></div>
+      <div class="box" style="border-radius: var(--radius-pill)"></div>
+      <div class="box" style="box-shadow: var(--shadow-card); border: 0"></div>
+      <div class="box" style="box-shadow: var(--shadow-overlay); border: 0"></div>
+    </div>
+  </section>
+
+  <section id="composants" class="ds-section">
+    <div class="ds-head"><h2>Composants</h2>
+    <p class="ds-note">Chaque composant avec tous ses états. Les classes is-hover, is-focus, is-error figent un état pour la capture.</p></div>
+
+    <h3>Boutons</h3>
+    <div class="ds-row ds-stage">
+      <a class="btn" href="#">Défaut</a>
+      <a class="btn is-hover" href="#">Survol</a>
+      <button class="btn" disabled>Désactivé</button>
+      <a class="btn btn--secondary" href="#">Secondaire</a>
+      <a class="btn btn--secondary is-hover" href="#">Secondaire survol</a>
+    </div>
+
+    <h3>Champs</h3>
+    <div class="ds-grid ds-stage">
+      <div class="field"><label for="f1">Nom</label><input id="f1" placeholder="Jeanne Martin"><span class="hint">Aide facultative</span></div>
+      <div class="field is-focus"><label for="f2">Courriel (focus)</label><input id="f2" value="jeanne@exemple.fr"></div>
+      <div class="field is-error"><label for="f3">Téléphone (erreur)</label><input id="f3" value="06 12" aria-invalid="true" aria-describedby="f3-e"><span class="hint" id="f3-e">Numéro incomplet : 10 chiffres attendus.</span></div>
+      <div class="field"><label for="f4">Désactivé</label><input id="f4" value="Non modifiable" disabled></div>
+    </div>
+
+    <h3>Cartes</h3>
+    <div class="cards ds-stage">
+      <article class="card"><img src="https://placehold.co/800x600" alt="Photo du produit"><h3>Titre court</h3><p>Description en une ligne.</p></article>
+      <article class="card"><img src="https://placehold.co/800x600" alt="Photo du produit"><h3>Un titre de carte vraiment long qui passe sur trois lignes pour tester l'alignement</h3><p>Description.</p></article>
+      <article class="card"><h3>Carte sans image</h3><p>Le contenu reste aligné avec les autres.</p></article>
+    </div>
+
+    <h3>Alertes</h3>
+    <div class="ds-grid ds-stage">
+      <p class="alert alert--success">Message envoyé.</p>
+      <p class="alert alert--warning">Stock limité.</p>
+      <p class="alert alert--danger">Le paiement a échoué.</p>
+    </div>
+
+    <h3>Modale</h3>
+    <button class="btn btn--secondary" commandfor="demo-dialog" command="show-modal" onclick="document.getElementById('demo-dialog').showModal()">Ouvrir la modale</button>
+    <dialog id="demo-dialog" closedby="any">
+      <h2>Titre de la modale</h2>
+      <p>Contenu.</p>
+      <form method="dialog"><button class="btn">Fermer</button></form>
+    </dialog>
+  </section>
+</main>
+<footer class="container ds-section ds-note"><p>Les valeurs viennent de tokens.css : changez-les, cette page suit.</p></footer>
+
+<script>
+// Fills swatches (value + WCAG contrast), type sizes and the spacing scale from the live tokens.
+const root = getComputedStyle(document.documentElement);
+const tok = n => root.getPropertyValue(n).trim();
+const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+function rgb(color) { // canvas normalises any CSS color (oklch, color-mix, var already resolved) to sRGB
+  ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = '#000'; ctx.fillStyle = color; ctx.fillRect(0, 0, 1, 1);
+  return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+}
+function resolve(name) { const el = document.createElement('i'); el.style.color = `var(${name})`; document.body.append(el); const c = getComputedStyle(el).color; el.remove(); return c; }
+const lum = c => { const [r, g, b] = rgb(c).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const bg = resolve('--color-bg');
+for (const s of document.querySelectorAll('.swatch')) {
+  const name = s.dataset.token, min = +s.dataset.min, c = resolve(name);
+  const lines = [`<code>${name}</code>`, `<span>${tok(name)}</span>`];
+  if (min) { const r = contrast(c, bg); lines.push(`<span class="${r < min ? 'is-fail' : ''}">${r.toFixed(2)}:1 sur le fond (min ${min})</span>`); }
+  if (s.dataset.on) { const r = contrast(c, resolve(s.dataset.on)); lines.push(`<span class="${r < 4.5 ? 'is-fail' : ''}">${r.toFixed(2)}:1 avec ${s.dataset.on}</span>`); }
+  s.innerHTML = `<div class="swatch-chip" style="background: var(${name})"></div><div class="swatch-meta">${lines.join('')}</div>`;
+}
+for (const row of document.querySelectorAll('.type-row')) {
+  const px = getComputedStyle(row.firstElementChild).fontSize;
+  row.insertAdjacentHTML('beforeend', `<span class="ds-note"><code>${row.dataset.token}</code> : ${tok(row.dataset.token)}, ${px} ici</span>`);
+}
+document.getElementById('spaces').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(i =>
+  `<div class="space-row"><code class="ds-note">--space-${i} : ${tok('--space-' + i)}</code><div class="space-bar" style="width: var(--space-${i})"></div></div>`).join('');
+</script>
+</body>
+</html>
