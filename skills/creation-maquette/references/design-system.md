@@ -3,7 +3,7 @@
 ## Sommaire
 - Organisation des fichiers
 - Tokens
-- Structure de la page design-system.html
+- Structure de la page design-system.html (moodboard, checklist waouh)
 - Composants et états
 - Suivi : DESIGN.md
 - Checklist d'une maquette
@@ -43,18 +43,36 @@ Contenu minimal de `tokens.css` :
 
 Nommage : par rôle, pas par apparence. `--color-accent` survit à un changement de marque, `--color-blue` non.
 
-## Structure de la page design-system.html
+## Structure de la page design-system.html : un moodboard
 
-Dans cet ordre, chaque section avec un sous-titre et une ligne d'explication :
+La page est une **planche de tendance** : elle doit impressionner un client en réunion, se comprendre sans lire, et rester un vrai design system (tokens nommés, valeurs visibles, contrastes calculés, états des composants). Gabarit : `assets/design-system.html`. Chaque section est une **bande pleine largeur sur un aplat différent** de la palette. Dans cet ordre :
 
-1. **Parti pris** : les 3 à 5 lignes de DA, le logo, une phrase qui montre la typo principale en grand.
-2. **Couleurs** : une pastille par token sémantique avec le nom du token, la valeur et le contraste calculé contre le fond (et contre le texte pour l'accent). Un contraste qui ne passe pas est affiché en rouge et se corrige avant validation.
-3. **Typographie** : chaque niveau (H1 à H6, chapô, texte, petit texte, libellé, prix) avec un vrai texte de longueur réelle, le token, la taille aux largeurs minimale et maximale.
-4. **Espacements, rayons, ombres** : barres et boîtes d'exemple.
-5. **Composants** : chacun avec tous ses états côte à côte (voir ci-dessous).
-6. **Motifs de mise en page** : conteneur, grille de cartes, section type, header et footer complets.
+1. **Parti pris** : héros en aplat ou dégradé de marque, **spécimen typographique énorme** (une ou deux lettres ou le nom, à la taille `--size-display`), la phrase de DA, le logo.
+2. **Mots-clés d'ambiance** : 5 à 8 mots (énergie, chaleur, précision…), chacun sur une surface de la palette.
+3. **Collage d'images réelles de la marque** : grille éditoriale asymétrique (formats et tailles mêlés, un grand bloc dominant), avec en intercalaire une citation, un mot, un motif. Les images sont les vraies images de la marque (site existant, brief, banque d'images). Un emplacement dégradé « IMAGE À REMPLACER » est toléré en brouillon, jamais à la validation.
+4. **Couleurs en proportions 60/30/10** : trois grands aplats à leur proportion d'usage (dominante, secondaire, accent), puis les tokens : nom, valeur, contraste calculé contre le fond et contre le texte posé dessus. Un contraste qui ne passe pas est affiché en rouge et se corrige avant validation.
+5. **Typographie** : le spécimen géant, les deux familles, puis chaque niveau (H1 à H6, chapô, texte, petit texte, libellé, prix) avec un vrai texte, le token et la taille aux largeurs minimale et maximale.
+6. **Motifs et textures** : motifs de marque, dégradés, grain, formes, définis en tokens (`--pattern-*`, `--gradient-*`) et réutilisés comme fonds ; puis espacements, rayons, ombres.
+7. **Composants en contexte** : les mêmes composants sur au moins trois fonds (clair, couleur de marque, sombre), avec tous leurs états (voir ci-dessous). Un composant montré seul sur fond blanc ne prouve pas qu'il tient sur la marque.
 
 La page se lit aux trois largeurs. C'est aussi elle qui sert de référence au vérificateur.
+
+### Checklist « effet waouh »
+
+À passer sur les captures avant de demander la validation :
+
+- [ ] Est-ce coloré ? Les couleurs de marque occupent de grandes surfaces (au moins la moitié de la hauteur de la page), pas seulement des boutons.
+- [ ] Voit-on la marque sans lire un mot (couleurs, images, forme, ton) ?
+- [ ] Les vraies images de la marque sont-elles là, en collage asymétrique ?
+- [ ] Les proportions 60/30/10 sont-elles visibles d'un coup d'œil ?
+- [ ] Le spécimen typographique est-il énorme ?
+- [ ] Y a-t-il des mots-clés d'ambiance et au moins un motif ou une texture de marque ?
+- [ ] Les composants sont-ils montrés sur plusieurs fonds ?
+- [ ] Le DS reste-t-il complet : tokens nommés, valeurs, contrastes calculés, états ?
+
+### Anti-modèle : la page de doc plate
+
+Fond blanc, titres de section sobres, pastilles de couleur alignées en rangée, liste de tailles de texte, boutons sur blanc. C'est un inventaire, pas une direction artistique : le client ne voit pas la marque et ne peut pas la valider. Si la page ressemble à une doc technique, elle est à refaire.
 
 ## Composants et états
 

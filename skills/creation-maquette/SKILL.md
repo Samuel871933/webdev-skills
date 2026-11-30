@@ -44,7 +44,7 @@ Partir des fichiers de départ du skill, copiés dans `maquettes/` : `assets/tok
    - les primitives (la palette brute, l'échelle typographique, l'échelle d'espacements) ;
    - les tokens sémantiques (`--color-text`, `--color-accent`, `--space-section`…), les seuls que les maquettes utilisent ;
    - les tokens de composant si besoin (`--button-radius`).
-2. **Page `design-system.html`** qui montre tout, tiré de `tokens.css` : la palette et ses contrastes, l'échelle typographique avec un vrai texte, les espacements, les rayons et les ombres, puis chaque composant avec tous ses états, aux trois largeurs.
+2. **Page `design-system.html`** : un **moodboard** (aplats pleine largeur, collage d'images réelles, spécimen typo énorme, mots-clés, motifs, composants sur plusieurs fonds), format et checklist « effet waouh » dans [references/design-system.md](references/design-system.md) § Structure. Les couleurs de marque sont assumées en surfaces, pas cantonnées aux boutons. Elle montre tout, tiré de `tokens.css` : la palette et ses contrastes, l'échelle typographique avec un vrai texte, les espacements, les rayons et les ombres, puis chaque composant avec tous ses états, aux trois largeurs.
 3. **CSS des composants** dans `maquettes/components.css`, écrit uniquement avec les tokens sémantiques. C'est ce fichier que les maquettes réutiliseront.
 4. Vérifier : `node <skill>/scripts/check-tokens.mjs maquettes/` → 0 écart. Faire des captures avec le script d'integration-maquette s'il est installé (`capture.mjs file://…/design-system.html ds --widths 375,768,1440`) et les **regarder**.
 

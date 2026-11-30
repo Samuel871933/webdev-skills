@@ -47,6 +47,7 @@ try {
     const bands = []; let start = -1, last = -100;
     for (let y = 0; y < h; y++) if (rows[y] > w * 0.002) { if (y - last > 20) { if (start >= 0) bands.push([start, last]); start = y; } last = y; }
     if (start >= 0) bands.push([start, last]);
+    for (const b of bands) b.push(rows.slice(b[0], b[1] + 1).reduce((t, v) => t + v, 0)); // 3rd item = differing px, used by verify.mjs
     document.body.appendChild(c);
     return { w, h, mw: im.width, mh: im.height, sw: is.width, sh: is.height, pct: (n / (w * h) * 100).toFixed(2), bands };
   }, { m: uri(mock), s: uri(shot), threshold });
@@ -57,7 +58,7 @@ try {
   if (r.mw !== r.sw) console.log(`ATTENTION largeurs différentes : maquette ${r.mw}px, capture ${r.sw}px — capturer à la largeur de la maquette.`);
   if (r.mh !== r.sh) console.log(`Hauteurs : maquette ${r.mh}px, capture ${r.sh}px (écart ${r.sh - r.mh}px : un bloc trop haut ou trop bas décale tout ce qui suit).`);
   console.log(`${r.pct}% de pixels différents (seuil ${threshold}).`);
-  console.log(r.bands.length ? `Zones à examiner (y) : ${r.bands.map(([s, e]) => `${s}-${e}`).join(', ')}` : 'Aucune zone d’écart.');
+  console.log(r.bands.length ? `Zones à examiner (y) : ${r.bands.map(([s, e]) => `${s}-${e}`).join(', ')}\nBandes (y1-y2:px) : ${r.bands.map(b => `${b[0]}-${b[1]}:${b[2]}`).join(' ')}` : 'Aucune zone d’écart.');
   console.log(out);
 } finally {
   await browser.close();

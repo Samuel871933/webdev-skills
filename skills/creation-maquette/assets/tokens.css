@@ -14,6 +14,7 @@
   --brand-600: #4a33e8;
   --brand-700: #3a24c9;
   --pink-500: #e0457b;
+  --yellow-400: #ffc83d;
   --green-700: #17703f;
   --amber-700: #8a5300;
   --red-700: #c2271f;
@@ -47,6 +48,9 @@
   --color-accent-hover: var(--brand-700);
   --color-accent-soft: color-mix(in oklab, var(--brand-600) 12%, var(--neutral-0));
   --color-accent-2: var(--pink-500);
+  --color-accent-3: var(--yellow-400);
+  --color-on-accent-2: var(--neutral-900);
+  --color-on-accent-3: var(--neutral-900);
   --color-ink: var(--neutral-900);
   --color-on-ink: var(--neutral-0);
   --color-on-accent: var(--neutral-0);
@@ -89,6 +93,14 @@
   --shadow-overlay: 0 12px 40px rgb(0 0 0 / 0.18);
   --gradient-hero: radial-gradient(60% 80% at 90% 10%, color-mix(in oklab, var(--color-accent-2) 70%, transparent), transparent), linear-gradient(135deg, var(--color-ink), color-mix(in oklab, var(--color-accent) 55%, var(--color-ink)));
   --gradient-bar: linear-gradient(90deg, var(--color-accent), var(--color-accent-2));
+  --gradient-sun: linear-gradient(160deg, var(--color-accent-3), var(--color-accent-2));
+  --gradient-night: linear-gradient(200deg, var(--color-accent), var(--color-ink));
+  --gradient-mist: linear-gradient(120deg, var(--color-accent-soft), var(--color-accent-2));
+  /* Motifs de marque : à tracer avec la couleur du texte du bloc (currentColor) */
+  --pattern-dots: radial-gradient(circle, currentColor 0.125rem, transparent 0.15rem) 0 0 / 1.25rem 1.25rem;
+  --pattern-stripes: repeating-linear-gradient(45deg, currentColor 0 0.125rem, transparent 0 0.875rem);
+  --pattern-grid: linear-gradient(currentColor 0.0625rem, transparent 0.0625rem) 0 0 / 1.5rem 1.5rem, linear-gradient(90deg, currentColor 0.0625rem, transparent 0.0625rem) 0 0 / 1.5rem 1.5rem;
+  --collage-row: 9rem;
   --blur-nav: 0.75rem;
   --color-nav: color-mix(in oklab, var(--color-bg) 82%, transparent);
   --ink-faint: color-mix(in oklab, var(--color-on-ink) 72%, transparent);

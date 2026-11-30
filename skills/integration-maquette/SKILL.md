@@ -5,7 +5,7 @@ description: Méthode d'intégration de maquettes en 4 phases (données et confi
 
 # Intégration de maquettes
 
-Le but est une intégration conforme à la maquette du premier coup, et non une page « jolie » qu'il faut faire reprendre plusieurs fois. Ce que l'agent ne mesure pas, il le rate. Ce skill impose donc de **mesurer** (scripts), de **prouver** (captures et tableau d'écarts) et de **faire vérifier par un autre agent** que celui qui a intégré.
+Le but est une intégration conforme à la maquette du premier coup, et non une page « jolie » qu'il faut faire reprendre plusieurs fois. Ce skill impose de **mesurer** (scripts), de **prouver** (captures, tableau d'écarts) et de **faire vérifier par un autre agent**.
 
 Ce skill donne la méthode. Les spécificités du CMS viennent d'ailleurs :
 
@@ -20,8 +20,8 @@ Dans la suite, « fichier de suivi » désigne `PRESTASHOP.md` § Intégration s
 ## Règles qui ne se négocient pas
 
 1. **Mesurer avant d'écrire le CSS.** Les valeurs de la maquette (tailles, graisses, interlignages, couleurs, espacements, largeurs) sont relevées dans `spec.json` *avant* la première ligne de CSS. Sans relevé, l'agent recopie à l'œil et se trompe de 2 à 8 px partout.
-2. **Une page n'est validée que sur preuve** : `check-styles.mjs` sort 0 écart (ou chaque écart restant est justifié dans le fichier de suivi), l'overlay de chaque largeur a été regardé **et** la checklist de [references/verification.md](references/verification.md) est déroulée. **0 écart est nécessaire, jamais suffisant** : `check-styles` ne voit que les propriétés listées dans `spec.json`. Il ne voit pas les états (modales, tiroirs, menus mobiles), les pseudo-éléments non déclarés, les positions et ratios d'image, les retours à la ligne aux largeurs intermédiaires, la sémantique (nombre de H1, `alt`) ni la langue des textes. Dans un test réel, 0 écart des deux côtés cachait 9 écarts réels. « Ça a l'air bon » n'est pas une preuve.
-3. **L'intégrateur ne valide pas sa propre page.** Un vérificateur qui n'a pas écrit le code relance les scripts et lit les captures (§ Vérificateur). Celui qui a écrit le CSS voit ce qu'il croit avoir fait.
+2. **Une page n'est validée que sur preuve** : `verify.mjs` sans écart de style (ou chaque écart restant justifié dans le fichier de suivi), bandes d'écart regardées **et** checklist de [references/verification.md](references/verification.md) déroulée. **0 écart est nécessaire, jamais suffisant** : `check-styles` ne voit que les propriétés de `spec.json`, pas les états (modales, tiroirs, menus mobiles), pseudo-éléments non déclarés, positions et ratios d'image, retours à la ligne intermédiaires, sémantique (H1, `alt`) ni langue. Dans un test réel, 0 écart cachait 9 écarts réels.
+3. **L'intégrateur ne valide pas sa propre page.** Un vérificateur qui n'a pas écrit le code relance les scripts et lit les captures ([references/briefs.md](references/briefs.md)). Celui qui a écrit le CSS voit ce qu'il croit avoir fait.
 4. **Une page à la fois**, jusqu'à la validation, avant la suivante. Exception : les pages qui partagent les mêmes partials avancent ensemble.
 5. **Rien de métier en dur** : tout texte, image, lien ou réglage que le client modifiera plus tard vient de sa source de données (back-office du CMS : module, option, champ, bloc ; sans CMS : fichier de données, base, API), injecté par script si besoin ([references/setup-scripts.md](references/setup-scripts.md)).
 6. **Ne pas inventer** : une intention de maquette ambiguë, un état non maquetté ou une valeur illisible sont notés dans le fichier de suivi (§ Questions) et demandés. On ne tranche pas seul.
@@ -64,52 +64,53 @@ Mettre en place la structure de chaque composant de l'inventaire : template ou p
 Porte : chaque composant s'affiche avec ses vraies données, sur au moins une page, sans erreur (logs du CMS et console du navigateur propres).
 
 ### 3. CSS commun
-1. **Relevé de la maquette → `spec.json`** ([references/verification.md](references/verification.md) § Relevé) : les design tokens (couleurs, familles, tailles, graisses, interlignages, espacements, rayons, ombres, breakpoints), puis les points de contrôle de chaque composant et de chaque page (sélecteur et propriétés attendues, à chaque largeur). Maquette **HTML** : ne rien recopier, déclarer `"mockup"` et la liste des propriétés.
+1. **Relevé → `spec.json`** ([references/verification.md](references/verification.md) § Relevé) : tokens (couleurs, familles, tailles, graisses, interlignages, espacements, rayons, ombres, breakpoints) et points de contrôle des composants. Maquette **HTML** : ne rien recopier, déclarer `"mockup"` et les propriétés. **Porte : pas de CSS tant que `spec.json` ne couvre pas tokens et composants.**
 2. **Tokens** dans les variables du thème. Aucune valeur magique dans les composants.
-3. **Base** : polices, typographie (h1 à h6, paragraphes, liens, listes), couleurs, conteneur et grille, formulaires.
+3. **Base** : polices, typographie, couleurs, conteneur et grille, formulaires.
 4. **Styles des composants** de la phase 2, mobile d'abord.
 
-Porte : la boucle de la phase 4 (capture, `check-styles`, overlay) passée sur les composants, à toutes les largeurs, avec 0 écart ouvert. Une erreur sur un composant se répète sur toutes les pages : on la corrige ici, une fois.
+Porte : projet de plus de 3 pages : `verify.mjs` passé sur les composants à toutes les largeurs, 0 écart ouvert (une erreur de composant se répète partout : on la corrige ici, une fois). Projet de 3 pages ou moins : pas de boucle séparée, la porte est « tokens, base et composants stylés + `spec.json` écrit » ; la vérification se fait sur les pages en phase 4.
 
 ### 4. Pages une par une : la boucle
-Ordre : gabarit global → listings → fiche → contenus → panier et tunnel → compte → erreurs. Une page ne commence qu'une fois la précédente validée (les pages qui partagent les mêmes partials avancent ensemble). Le CSS propre à une page ne s'écrit qu'ici : ce qui est commun a été fait en phase 3.
+Ordre : gabarit global → listings → fiche → contenus → panier et tunnel → compte → erreurs. Une page ne commence qu'une fois la précédente validée (les pages qui partagent les mêmes partials avancent ensemble). Le CSS propre à une page ne s'écrit qu'ici.
+
+**Porte d'entrée : l'entrée de la page dans `spec.json` (`url`, `shots` ou `mockup`, contrôles) existe avant son CSS.** L'intégrateur reçoit dès le départ la checklist de [references/verification.md](references/verification.md) (états : menu mobile et tiroir, modales dont ajout au panier, hover et focus ; H1 unique, `alt` ; langue de tous les libellés, `aria` compris ; retours à la ligne à 320 et aux largeurs intermédiaires ; ratios d'images) et la traite en intégrant, pas après.
 
 ```
-intégrer → capture.mjs → check-styles.mjs → overlay.mjs (regarder l'image) → écarts dans le suivi → corriger
-   ↑___________________________________________________________________________________________|
-   sortie : 0 écart ouvert à toutes les largeurs + overlays regardés + checklist → vérificateur → page « validée »
+intégrer → verify.mjs → regarder les bandes listées → écarts dans le suivi → corriger
+   ↑____________________________________________________________________________|
+   sortie : 0 écart de style + bandes regardées + checklist → vérificateur → page « validée »
 ```
 
 ```bash
 S=<dossier de ce skill>/scripts
-node $S/capture.mjs  http://localhost/ accueil --widths 375,768,1440    # shots/accueil-<largeur>.png
-node $S/check-styles.mjs spec.json accueil                             # tableau d'écarts, code de sortie 1 si écart
-node $S/overlay.mjs maquettes/accueil-1440.png shots/accueil-1440.png                    # → shots/diff-accueil-1440.png ; --band 400-1200 pour recadrer
+node $S/verify.mjs spec.json accueil [--widths 375,768,1440] [--engine webkit] [--url <url>]
 ```
+`verify.mjs` capture, lance `check-styles` et `overlay` à chaque largeur, puis imprime : écarts de style, % de diff par largeur et les 5 premières bandes verticales avec la commande `overlay.mjs … --band y1-y2` prête à lancer. **Regarder uniquement les crops de ces bandes, jamais les overlays pleine page.** Code de sortie 1 si écart de style. L'URL et les images de maquette viennent de `spec.json` (clés de page `url`, et `shots` sauf maquette HTML `mockup`).
 
-Nommage commun aux trois scripts : capture `<nom>-<largeur>[-<moteur>].png` (`accueil-375.png`, `accueil-375-webkit.png`), overlay `diff-<même nom>.png`, colonne Capture du tableau d'écarts idem (`--engine webkit` partout où on l'utilise).
+Briques, pour un cas à part : `capture.mjs <url> <nom> --widths …` (`shots/<nom>-<largeur>[-<moteur>].png`), `check-styles.mjs spec.json <nom>` (tableau d'écarts, sortie 1 si écart), `overlay.mjs maquette.png capture.png [--band y1-y2]` (→ `shots/diff-<même nom>.png`). Nommage commun, `--engine webkit` partout où on l'utilise.
 
-**Largeurs.** Les largeurs de référence, avec comparaison pixel, sont celles de la maquette : par défaut **375, 768, 1440**. Pour une maquette fluide, balayer en plus 320 et des largeurs intermédiaires (ex. 480, 600, 900, 1024, 1200, 1920) **sans comparaison pixel** : seulement débordement, scroll horizontal et retours à la ligne accidentels.
+**Largeurs.** Comparaison pixel aux largeurs de la maquette : par défaut **375, 768, 1440**. Maquette fluide : balayer en plus 320 et des largeurs intermédiaires (480, 600, 900, 1024, 1200, 1920) **sans comparaison pixel** : débordement, scroll horizontal et retours à la ligne accidentels seulement.
 
-- Vider les caches du CMS avant chaque capture. Sinon on mesure l'ancien CSS.
-- Corriger **de haut en bas** : un bloc trop haut décale tout ce qui suit, et l'overlay montre alors de faux écarts en dessous.
-- Un écart qui vient d'un composant commun se corrige dans le composant (phase 3), puis on relance `check-styles.mjs` sur les pages déjà validées.
-- Après **3 tours** sans résorber le même écart, arrêter et le poser en question à l'utilisateur (valeur de maquette incohérente, contrainte du CMS…). Ne pas boucler indéfiniment.
-- Lecture de l'overlay et règles d'écart : [references/verification.md](references/verification.md) § Boucle.
+- Vider les caches du CMS avant chaque passage.
+- Corriger **de haut en bas** : un bloc trop haut décale tout ce qui suit.
+- Un écart venu d'un composant commun se corrige dans le composant (phase 3), puis `verify.mjs` sur les pages déjà validées.
+- Après **3 tours** sans résorber le même écart : l'arrêter et le poser en question à l'utilisateur.
+- Lecture des bandes et règles d'écart : [references/verification.md](references/verification.md) § Boucle.
 
-**Vérificateur.** Quand l'intégrateur annonce 0 écart, un vérificateur indépendant reprend la page (brief type dans [references/verification.md](references/verification.md) § Vérificateur). Il relance les trois scripts, regarde chaque overlay zone par zone, déroule la checklist de validation et renvoie les écarts trouvés. La page passe à « validée » seulement sur son rapport sans écart ouvert.
+**Vérificateur.** Quand l'intégrateur annonce 0 écart, un agent indépendant reprend la page (brief : [references/briefs.md](references/briefs.md)). La page passe à « validée » seulement sur son rapport `conforme`.
 
-Avec swarmod : l'intégrateur est un `swarmod:lieutenant` et le vérificateur un **autre** `swarmod:lieutenant` (il faut lancer des commandes, ce qu'un soldier ne peut pas). Deux pages qui ne partagent aucun fichier peuvent avancer en parallèle. Les partials communs restent à un seul agent. Un écart récurrent devient une note `NOTE <zone>: … — proof: <chemin>`. Sans swarmod : un sous-agent neuf, qui ne reçoit que l'URL, `spec.json`, les maquettes et la checklist.
+Avec swarmod : intégrateur et vérificateur sont deux `swarmod:lieutenant` distincts (il faut lancer des commandes). Briefs courts dans [references/briefs.md](references/briefs.md) : ne pas leur faire relire tout le skill. Deux pages sans fichier commun peuvent avancer en parallèle ; les partials communs restent à un seul agent. Écart récurrent : note `NOTE <zone>: … — proof: <chemin>`. Sans swarmod : un sous-agent neuf avec le même brief.
 
 ### 5. Back-office (ou sources de données) et recette
 - Chaque zone éditable est modifiable à sa source (en BO avec un CMS), avec des libellés clairs et les tailles d'images indiquées.
 - **Test de robustesse** : à la source des données, mettre un titre deux fois plus long, changer une image, supprimer un élément, puis relancer la boucle. Le front ne doit pas casser.
 - Les scripts de setup sont **conservés** : idempotents et rejouables. Un second `--apply` doit afficher « rien à changer » ; sinon le script est à corriger. Ne pas les rejouer sur une base vierge en recette, seulement vérifier cette idempotence sur la base courante.
-- Recette finale : relancer `check-styles.mjs spec.json` sur **toutes** les pages (une retouche de composant casse souvent une autre page), rejouer les scripts de setup, remettre les réglages de production.
+- Recette finale : relancer `verify.mjs spec.json <page>` sur **toutes** les pages (une retouche de composant casse souvent une autre page), rejouer les scripts de setup, remettre les réglages de production.
 
-## Intégration longue : plusieurs contextes
+## Intégration longue
 
-Ne pas tout mener dans un seul contexte. Un brief d'intégrateur **par phase ou par page** (URL, maquettes et largeurs, `spec.json`, page à traiter, règles de ce skill), et le fichier de suivi (`PRESTASHOP.md`, `INTEGRATION.md`) comme mémoire partagée : inventaires, statuts, écarts, questions et notes y sont écrits au fil de l'eau, le contexte suivant repart de là.
+Un brief ([references/briefs.md](references/briefs.md)) **par phase ou par page** ; le fichier de suivi est la mémoire partagée (inventaires, statuts, écarts, questions, notes), le contexte suivant repart de là.
 
 ## Rendre la main
 
@@ -117,19 +118,19 @@ La réponse finale contient, page par page :
 - le statut ;
 - le tableau d'écarts restants, avec leur justification ;
 - les chemins des captures et des overlays ;
-- la sortie de `check-styles.mjs` (nombre de propriétés vérifiées, nombre d'écarts) ;
+- la sortie de `verify.mjs` (propriétés vérifiées, écarts, % de diff par largeur) ;
 - les questions ouvertes.
-
-Rien d'autre ne permet à l'utilisateur de savoir que c'est conforme sans tout revérifier lui-même.
 
 ## Références
 
 | Fichier | À lire quand |
 |---|---|
-| [references/verification.md](references/verification.md) | Avant la phase 3 : relevé, `spec.json`, boucle, règles d'écart, brief du vérificateur, checklist de validation |
+| [references/verification.md](references/verification.md) | Avant la phase 3 : relevé, `spec.json`, boucle, règles d'écart, checklist de validation |
+| [references/briefs.md](references/briefs.md) | Lancer un sous-agent : briefs intégrateur et vérificateur |
 | [references/setup-scripts.md](references/setup-scripts.md) | Phase 1, hors PrestaShop : scripts d'injection idempotents |
 | [references/wordpress.md](references/wordpress.md) | Projet WordPress |
 | [references/tracking.md](references/tracking.md) | Projet hors PrestaShop : modèle `INTEGRATION.md` |
+| `scripts/verify.mjs` | Commande unique de la boucle : captures, écarts de style, diff par largeur, bandes à regarder |
 | `scripts/capture.mjs` | Captures pleine page aux largeurs voulues (`--engine webkit` pour Safari, `--hide` pour les bandeaux) |
 | `scripts/check-styles.mjs` | Styles calculés comparés à `spec.json` ou à la maquette HTML (`--self-test` pour vérifier le script) |
 | `scripts/overlay.mjs` | Image maquette \| intégré \| différence, % de pixels et zones d'écart |
