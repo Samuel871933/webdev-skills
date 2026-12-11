@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Images web : produire, optimiser, contrôler
 
-Tout se fait en local, par script relançable. Aucun générateur d'images IA local n'est configuré chez l'utilisateur : voir « Générateur IA ».
+Tout se fait en local, par script relançable. Les images IA se délèguent à Codex ou Gemini par la messagerie Vigie : voir « Générateur IA ».
 
 ## Quand l'utiliser
 - Une image est trop lourde, trop grande ou au mauvais format pour le site.
@@ -89,7 +89,12 @@ Le serveur de dev doit tourner (lance-le toi-même, arrête-le ensuite). Pour un
 4. Planche animée en CSS : `background: url(sheet.png) 0 0 / 800% 100%` (N cases = N × 100 %) avec `animation: run .75s steps(8) infinite` et `background-position` final de `100 × N/(N-1)` % (114,2857 % pour 8 cases, 133,333 % pour 4).
 
 ## Générateur IA (si une image doit en venir)
-- **Aucun générateur d'images IA local n'est configuré.** Tout service distant (hors API Anthropic) se propose explicitement à l'utilisateur et ne s'appelle jamais d'office. En l'absence d'accord : SVG, canvas ou placeholder, et dis-le.
+- **Claude ne génère pas d'images : il délègue par la messagerie Vigie** à un agent qui en génère (Codex/ChatGPT avec son outil image_gen, ou Gemini) :
+  1. Écris le prompt dans `source/generation-vN.md` (voir ci-dessous).
+  2. `qui()` : trouve un agent Codex ou Gemini actif (de préférence sur le même projet). Aucun actif → demande à l'utilisateur d'en ouvrir un ; en attendant, SVG, canvas ou placeholder, et dis-le.
+  3. `envoyer(de: <ton nom>, a: <agent>, projet: <cwd>, message: …)` : chemin absolu du fichier de prompt, section à générer, chemin absolu de sortie (`source/xxx-generation.png`), taille et exigences (alpha réel, pas de damier, pas de texte). Une image par message.
+  4. `attendre(moi, projet, 50)` en boucle jusqu'à la réponse, puis vérifie que le fichier existe et contrôle-le (section « Contrôle visuel ») avant de normaliser.
+- Pas de clé d'API ni d'appel direct à un service d'images depuis le code du projet, sauf demande explicite de l'utilisateur.
 - Écris d'abord le prompt dans `source/generation-vN.md`, à côté des images, avec la date et l'outil utilisé. Une section par image : nom de l'export, taille cible (sprite 320 × 280), puis le prompt.
 - Structure du prompt qui a servi : `Use case:` (precise-object-edit pour retoucher un fond, stylized-concept pour un sprite), `Asset type:` (format, ex. landscape 1536x1024), style de référence, vue (3/4 isométrique, lumière en haut à gauche), positions des éléments en % (x50% y74%).
 - Exigences utiles pour un sprite : un seul sujet entier et centré, vrai fond alpha transparent, « no checkerboard, no text, no UI, no people, no scenery », 5 % de marge transparente, silhouette lisible en petit.
