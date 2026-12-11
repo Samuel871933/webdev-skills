@@ -5,6 +5,8 @@ description: Méthode d'intégration de maquettes en 4 phases (données et confi
 
 # Intégration de maquettes
 
+Ce skill remplace `integration-site-cms` (ancienne version) : ne charge pas celle-ci.
+
 Le but est une intégration conforme à la maquette du premier coup, et non une page « jolie » qu'il faut faire reprendre plusieurs fois. Ce skill impose de **mesurer** (scripts), de **prouver** (captures, tableau d'écarts) et de **faire vérifier par un autre agent**.
 
 Ce skill donne la méthode. Les spécificités du CMS viennent d'ailleurs :
