@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Fixed-camera captures + numbers + contact sheet for any three.js page.
 // node shots.mjs --url http://localhost:5173/ --views a,b,c --go "window.app.goTo(name)" [--out .shots/label]
-//   [--wait 1500] [--size 1280x720] [--info "renderer.info.render"] [--css "#hud{display:none}"] [--refs dir] [--headed]
+//   [--wait 1500] [--size 1280x720] [--info "renderer.info.render"] [--css "#hud{display:none}"] [--refs dir] [--headed] [--force]
 // `--go` is JS run in the page with `name` bound to the view; without it, one shot of the page as is.
 // `--info` is a JS expression evaluated per view and stored as is (draw calls, triangles...).
 import { createRequire } from 'node:module';
@@ -22,6 +22,7 @@ if (!pw) { console.error('playwright-core not found from this folder: npm i -D p
 const [w, h] = String(args.size || '1280x720').split('x').map(Number);
 const views = args.views ? String(args.views).split(',') : ['page'];
 const out = resolve(args.out || join('.shots', new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')));
+if (existsSync(out) && readdirSync(out).length && !args.force) { console.error(`${out} already holds a round: pick a new --out or add --force`); process.exit(2); }
 mkdirSync(out, { recursive: true });
 const wait = Number(args.wait || 1500);
 
