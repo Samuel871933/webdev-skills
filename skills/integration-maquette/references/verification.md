@@ -92,7 +92,7 @@ Format, dans le fichier de suivi :
 
 ## Vérificateur
 
-Agent qui **n'a pas écrit** le code de la page (avec swarmod : un autre `swarmod:lieutenant`), lancé quand l'intégrateur annonce 0 écart ouvert. Brief : [briefs.md](briefs.md). L'intégrateur corrige ce qu'il renvoie, puis il repasse ; la page est « validée » sur `conforme`.
+Agent qui **n'a pas écrit** le code de la page (sous-agent neuf ou `legion run` sur un autre bras), lancé quand l'intégrateur annonce 0 écart ouvert. Brief : [briefs.md](briefs.md). L'intégrateur corrige ce qu'il renvoie, puis il repasse ; la page est « validée » sur `conforme`.
 
 ## Checklist de validation d'une page
 

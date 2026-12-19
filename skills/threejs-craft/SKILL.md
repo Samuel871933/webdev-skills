@@ -1,11 +1,11 @@
 ---
 name: threejs-craft
-description: Méthode pour faire des scènes et jeux three.js (WebGL/WebGPU, r3f) beaux et rapides — direction artistique déclarée, références réelles, un système à la fois, liste anti-« slop », budgets de perf, et preuve par captures à caméras fixes (shots.mjs) avant/après. À utiliser dès qu'on construit, retouche ou relit une scène 3D web : terrain, îles, océan/eau, ciel, éclairage, matériaux, végétation, post-process, fps/draw calls, « c'est moche », « rends ça plus réaliste », « optimise la 3D », ou quand on délègue du travail 3D à Codex via Vigie.
+description: Méthode pour faire des scènes et jeux three.js (WebGL/WebGPU, r3f) beaux et rapides — direction artistique déclarée, références réelles, un système à la fois, liste anti-« slop », budgets de perf, et preuve par captures à caméras fixes (shots.mjs) avant/après. À utiliser dès qu'on construit, retouche ou relit une scène 3D web : terrain, îles, océan/eau, ciel, éclairage, matériaux, végétation, post-process, fps/draw calls, « c'est moche », « rends ça plus réaliste », « optimise la 3D », ou quand on délègue du travail 3D à Codex.
 ---
 
 # three.js craft : beau, rapide, prouvé
 
-Inspiré de [world-taste](https://github.com/StarKnightt/world-taste) (MIT) et de sa démo [storm-run](https://github.com/StarKnightt/storm-run) (10 → 0 défauts majeurs en 4 tours de critique), adapté aux projets existants (on n'en refait pas un de zéro) et au travail à deux Claude + Codex par Vigie.
+Inspiré de [world-taste](https://github.com/StarKnightt/world-taste) (MIT) et de sa démo [storm-run](https://github.com/StarKnightt/storm-run) (10 → 0 défauts majeurs en 4 tours de critique), adapté aux projets existants (on n'en refait pas un de zéro) et au travail à deux Claude + Codex (`legion run`).
 
 Principe : l'œil ment, la capture non. Chaque changement visuel se juge sur **les mêmes caméras, avant et après**, avec des chiffres (luminance, contraste, saturation, écrêtage, fps, draw calls).
 
@@ -78,10 +78,10 @@ Après chaque passe importante, un **sous-agent séparé** juge les captures : i
 ## 7. Fini veut dire prouvé
 Un travail 3D est fini quand tu montres : les `sheet.png` avant/après (chemins absolus), les écarts chiffrés (fps, draw calls, L/C/S), zéro erreur console, et une phrase sur ce que la référence a encore de mieux. Sinon dis précisément ce qui n'est pas vérifié.
 
-## 8. Travailler avec Codex par Vigie
+## 8. Travailler avec Codex (legion run)
 Quand Codex exécute la 3D et que Claude dirige (direction artistique, relecture) :
-1. `qui()` pour trouver l'agent Codex du projet ; aucun → demande à l'utilisateur d'en ouvrir un.
-2. Brief par `envoyer(...)` : le bloc de la section 1, **étapes numérotées avec une livraison par étape**, critères d'acceptation chiffrés (budgets, défauts anti-slop à éliminer), fichiers qu'il possède, et la consigne de lancer lui-même shots.mjs avant de livrer (commande complète, chemin absolu du script) avec un rapport de 6 lignes max : chemins des `sheet.png` avant/après, chiffres, reste à faire.
-3. Pour les gros chantiers visuels, impose les tours de la section 6 bis : Codex livre un dossier `.shots/tour-N`, toi (Claude) lances le critique indépendant et renvoies la liste des MAJEURS.
-4. Attends la réponse (`attendre`, ou surveille la boîte aux lettres), puis relis : relance shots.mjs toi-même sur les mêmes vues, lis les planches, renvoie des corrections précises (vue, défaut, cible) — pas de « c'est mieux ».
-5. Ne modifie pas les fichiers que Codex est en train d'éditer.
+1. Brief par `legion run "<brief>" --bras codex --perimetre <fichiers qu'il possède>` : le bloc de la section 1, **étapes numérotées avec une livraison par étape**, critères d'acceptation chiffrés (budgets, défauts anti-slop à éliminer), et la consigne de lancer lui-même shots.mjs avant de livrer (commande complète, chemin absolu du script) avec un rapport de 6 lignes max : chemins des `sheet.png` avant/après, chiffres, reste à faire.
+2. Pour les gros chantiers visuels, impose les tours de la section 6 bis : Codex livre un dossier `.shots/tour-N`, toi (Claude) lances le critique indépendant et renvoies la liste des MAJEURS par un nouveau `legion run`.
+3. `legion run` rend la main avec le verdict et le diff : relance shots.mjs toi-même sur les mêmes vues, lis les planches, renvoie des corrections précises (vue, défaut, cible) — pas de « c'est mieux ».
+4. Ne modifie pas les fichiers que Codex est en train d'éditer.
+

@@ -60,9 +60,9 @@ Chaque maquette `maquettes/<template>.html` charge `tokens.css` et `components.c
 - Pour chaque maquette : `check-tokens.mjs` → 0 écart, captures aux trois largeurs regardées, états dynamiques montrés (menu ouvert, liste vide, erreur de formulaire).
 - Un template d'une interface d'administration (back-office) suit la même règle, avec ses composants (tableau, formulaire CRUD, filtres) ajoutés au design system.
 
-**Vérificateur.** Comme pour l'intégration, l'auteur ne valide pas sa propre maquette. Un autre agent (sous-agent neuf, ou un autre `swarmod:lieutenant`) reçoit seulement les chemins des fichiers et la checklist de [references/design-system.md](references/design-system.md) § Checklist d'une maquette. Il relance `check-tokens`, regarde les captures et liste les écarts. La maquette passe à « validée » sur son rapport.
+**Vérificateur.** Comme pour l'intégration, l'auteur ne valide pas sa propre maquette. Un autre agent (sous-agent neuf, ou `legion run` sur un autre bras) reçoit seulement les chemins des fichiers et la checklist de [references/design-system.md](references/design-system.md) § Checklist d'une maquette. Il relance `check-tokens`, regarde les captures et liste les écarts. La maquette passe à « validée » sur son rapport.
 
-Avec swarmod : deux templates qui ne partagent aucun fichier peuvent avancer en parallèle. `tokens.css` et `components.css` restent à un seul agent, puisque toute modification y remonte (règle 3).
+Avec plusieurs agents : deux templates qui ne partagent aucun fichier peuvent avancer en parallèle. `tokens.css` et `components.css` restent à un seul agent, puisque toute modification y remonte (règle 3).
 
 Porte : chaque maquette est validée par l'utilisateur.
 

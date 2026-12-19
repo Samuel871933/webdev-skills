@@ -102,7 +102,7 @@ Briques, pour un cas à part : `capture.mjs <url> <nom> --widths …` (`shots/<n
 
 **Vérificateur.** Quand l'intégrateur annonce 0 écart, un agent indépendant reprend la page (brief : [references/briefs.md](references/briefs.md)). La page passe à « validée » seulement sur son rapport `conforme`.
 
-Avec swarmod : intégrateur et vérificateur sont deux `swarmod:lieutenant` distincts (il faut lancer des commandes). Briefs courts dans [references/briefs.md](references/briefs.md) : ne pas leur faire relire tout le skill. Deux pages sans fichier commun peuvent avancer en parallèle ; les partials communs restent à un seul agent. Écart récurrent : note `NOTE <zone>: … — proof: <chemin>`. Sans swarmod : un sous-agent neuf avec le même brief.
+Avec plusieurs agents : intégrateur et vérificateur sont deux agents distincts qui peuvent lancer des commandes (sous-agents neufs, ou `legion run` sur des bras différents). Briefs courts dans [references/briefs.md](references/briefs.md) : ne pas leur faire relire tout le skill. Deux pages sans fichier commun peuvent avancer en parallèle ; les partials communs restent à un seul agent. Écart récurrent : `legion note` avec le chemin qui le prouve.
 
 ### 5. Back-office (ou sources de données) et recette
 - Chaque zone éditable est modifiable à sa source (en BO avec un CMS), avec des libellés clairs et les tailles d'images indiquées.
